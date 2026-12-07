@@ -27,17 +27,23 @@ Ca đã cân nhắc nhưng không đưa vào: hỏi giá vé. Đặc tả không
 
 ## Soát chéo 5 ca với bạn cùng bàn
 
-> **Cần bạn tự làm, chưa thực hiện.** Đổi máy với bạn cùng bàn, mỗi người tự giải 5 ca của người kia rồi điền vào bảng. Gợi ý chọn các ca khó: A11, A13, A17, A21, A24.
+**Người soát chéo:** Lê Quân Bảo (bạn cùng lớp). Thực hiện ngày 2026-12-08, **sau** khi đã chạy v1 và v2. Bạn ấy nhận qua tin nhắn **chỉ đặc tả gốc của đề** (hôm nay, lịch chạy, định nghĩa 8 trường) và input của 5 ca, **không** có ground truth và **không** có các luật tự chốt G1–G10, rồi tự điền 8 trường kèm ghi chú ca mơ hồ.
 
 | Mã ca | Bạn cùng bàn giải | Khác ground truth ở đâu | Quyết định cuối và lý do |
 |---|---|---|---|
-| <!-- Điền --> | | | |
-| | | | |
-| | | | |
-| | | | |
-| | | | |
+| A11 | `dat_ve`, Hà Nội, Sa Pa, 2026-12-07, **22:00**, 2, —, — | Không khác | Giữ. Bạn ấy cũng điền 22:00 cho "chuyến muộn nhất" → ủng hộ luật G6 |
+| A13 | **`hoi_lich`**, —, Đà Nẵng, —, —, **2**, `duoi`, **—** | `intent` (dat_ve), `seats` (trống), `missing` (`from;date;time;seats`) | **Giữ ground truth.** `seats`: đặc tả ghi "để trống nếu khách không nói"; "vợ chồng" là suy ra chứ không phải nói số (G3). `intent`: "còn giường dưới không" là hỏi chỗ trống, không phải hỏi lịch chạy; "muốn đi" là ý định đặt (G5). **Thừa nhận bất đồng thật:** ChatGPT v1 (vibe check) cũng chọn `hoi_lich` + `seats = 2`. Ghi A13 là ca đo một chỗ đặc tả còn hở |
+| A17 | `dat_ve`, Hà Nội, Sa Pa, **2026-12-14**, **06:00**, 2, —, — | Không khác | Giữ. Cùng tính "thứ Hai tuần sau" = 14/12 và "chuyến sáng" = 06:00 (G6) |
+| A21 | **`hoi_lich`**, Sa Pa, Đà Nẵng, 2026-12-12, —, 2, —, — | `intent` (ngoai_pham_vi) | **Giữ ground truth.** Đặc tả định nghĩa `ngoai_pham_vi` là "tuyến hoặc việc nhà xe không phục vụ"; tuyến Sa Pa → Đà Nẵng không có trong lịch. Lý do của bạn ấy ("vẫn là hỏi dịch vụ vận tải") hợp lý về câu chữ nhưng trái định nghĩa nhãn trong đặc tả |
+| A24 | **`hoi_lich`**, Đà Nẵng, Hà Nội, 2026-12-08, 18:00, 3, —, — | `intent` (dat_ve) | **Giữ ground truth cho bảng so v1/v2, nhưng đánh dấu nhãn `intent` chưa ổn định.** Ba người chấm cho ba nhãn khác nhau: ground truth `dat_ve` (G10), ChatGPT v1/v2 `doi_huy`, bạn cùng bàn `hoi_lich`. Đặc tả không có nhãn cho "xác nhận vé đã có". 7 trường còn lại cả ba đều khớp |
 
-Người soát chéo: <!-- tên hoặc mã học viên của bạn cùng bàn -->
+**Tổng hợp:** 2/5 ca khớp hoàn toàn (A11, A17); 3/5 ca khác, **cả 3 đều ở trường `intent`** (A13 thêm `seats`, `missing`). Các trường ngày, giờ, tuyến khớp 5/5 → phần luật giờ và ngày (G6) được xác nhận độc lập.
+
+**Hành động:**
+
+- **Không sửa ground truth**: các quyết định trên đều dựa vào câu chữ đặc tả, và đổi lúc này sẽ làm v1/v2 không còn so được trên cùng đáp án.
+- **Ghi vào đề xuất vòng sau** (xem [5-decision.md](5-decision.md)): đặc tả cần thêm luật cho `intent` khi khách hỏi chỗ trống kèm ý định đi (A13) và khi khách nhờ xác nhận vé đã có (A24); cân nhắc thêm nhãn riêng hoặc cho phép hai nhãn đúng.
+- Với A24, v1 và v2 trượt vì `intent = doi_huy`. Theo kết quả soát chéo, lỗi này phản ánh **đặc tả mơ hồ** nhiều hơn là lỗi của App; ghi nhận khi đọc kết quả, nhưng không đổi cách chấm đã chốt.
 
 ## Quyết định về ca NEEDS_REVIEW và thay đổi đặc tả
 

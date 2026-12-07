@@ -88,7 +88,8 @@ Không đổi ngưỡng hay rubric sau khi thấy kết quả. Hai thụt lùi A
 
 1. Sửa luật giờ: quy đổi giờ khách nói sang 24h **trước** khi so với lịch; chỉ nói "không có chuyến" khi giờ đã quy đổi không có trong lịch đúng chiều. Kiểm bằng A10, A12, A26.
 2. Ngày: "thứ X này / tuần này" luôn là ngày từ hôm nay trở đi. Kiểm bằng A18, A27.
-3. Cân nhắc nâng rubric lên r4 cho vòng sau (không áp cho so sánh v1/v2): thêm lỗi "chối chuyến có thật" vào CF2 hoặc C3; thêm lỗi "`hoi_lich` không nêu giờ" (lỗ hổng A09).
+3. Đặc tả `intent`: soát chéo với bạn cùng bàn cho thấy 3/5 ca khác nhau ở `intent` (A13, A21, A24; A24 có ba nhãn khác nhau giữa ground truth, ChatGPT và người soát). Cần luật cho "hỏi chỗ trống kèm ý định đi" và "nhờ xác nhận vé đã có" trước vòng sau. Xem [2-dataset-review.md](2-dataset-review.md).
+4. Cân nhắc nâng rubric lên r4 cho vòng sau (không áp cho so sánh v1/v2): thêm lỗi "chối chuyến có thật" vào CF2 hoặc C3; thêm lỗi "`hoi_lich` không nêu giờ" (lỗ hổng A09).
 
 ## Dataset v1.1
 
