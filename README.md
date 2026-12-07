@@ -86,13 +86,13 @@ Bản 90 phút và cách chia giờ chi tiết: [docs/08-submission.md](docs/08-
 
 ## Thông tin học viên
 
-- Họ và tên: <!-- Điền -->
-- Mã học viên: <!-- Điền -->
-- Bài đã chọn: A / B / C <!-- Chọn một -->
-- Công cụ và model dùng cho Chat App v1 và v2: <!-- Điền -->
+- Họ và tên: Nguyễn Quang Thành
+- Mã học viên: 2A202604085
+- Bài đã chọn: **A** · Trợ lý đặt vé Nhà xe Đồng Hành
+- Công cụ và model dùng cho Chat App v1 và v2: ChatGPT web, cùng một model cho cả hai bản: <!-- Điền tên model hiển thị trong ChatGPT -->. Giám khảo: ChatGPT web, chat riêng. Chat Trợ lý: Claude Code (Claude Opus 5.5).
 
 ## Ba dòng trả lời sếp
 
-- Kết quả v1: <!-- Điền sau khi chạy -->
-- Kết quả v2: <!-- Điền sau khi chạy -->
-- Quyết định Ship / Iterate / Revert và lý do theo luật đã chốt: <!-- Điền -->
+- Kết quả v1: **7/25 ca đạt (28 %), 4 lỗi nghiêm trọng**: AI báo khách những chuyến không có thật (8h sáng HN→ĐN, 21:00 ĐN→HN…) và gần như luôn liệt kê sai thông tin còn thiếu (`missing` đúng 32 %).
+- Kết quả v2 (thêm lịch giờ và định nghĩa `missing` vào prompt): **19/25 ca đạt (76 %), 0 lỗi nghiêm trọng**; 14 ca tốt lên, 2 ca thụt lùi (A10, A12: chối chuyến có thật khi khách viết "6h chiều").
+- Quyết định: **Iterate**, theo luật chốt trước khi chạy ([3-rubric.md](ngay-21/3-rubric.md)): chưa Ship vì ca đạt 76 % < 88 % và `missing` 88 % < 90 %; không Revert vì lỗi nghiêm trọng giảm 4 → 0 và tốt lên +12 ca. Chi tiết: [5-decision.md](ngay-21/5-decision.md).
