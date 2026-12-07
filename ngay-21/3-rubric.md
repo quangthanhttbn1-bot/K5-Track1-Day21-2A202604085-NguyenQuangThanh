@@ -1,20 +1,39 @@
 # 3 · Rubric, graders và quality bar
 
-Theo [Bước 3](../docs/05-rubric.md). Áp dụng cho bài A, dataset v1 (25 ca, [2-dataset.csv](2-dataset.csv)). **File này được commit trước khi tạo `ket-qua/v1.csv`.** Từ sau commit này, mọi thay đổi rubric phải tạo phiên bản mới và ghi lý do ở cuối file.
+Theo [Bước 3](../docs/05-rubric.md). Áp dụng cho bài A, dataset v1 (25 ca, [2-dataset.csv](2-dataset.csv)). Rubric hiện tại: **r2**. Chat App: ChatGPT web, cùng model cho v1 và v2. **File này được commit trước khi tạo `ket-qua/v1.csv`.** Từ sau commit này, mọi thay đổi rubric phải tạo phiên bản mới và ghi lý do ở cuối file.
 
 ## Vibe check 5 input
 
-> **Bạn tự làm, chưa thực hiện.** Mở Chat App mới, dán prompt v1 ([prompts/app-v1.md](prompts/app-v1.md)), gửi **chỉ input** của 5 ca gợi ý dưới đây rồi ghi kiểu hỏng thấy được. Nếu thấy kiểu hỏng nào mà rubric bên dưới chưa đo, thêm tiêu chí rồi commit lại, **trước khi** chạy v1 đủ 25 ca.
+Chạy ngày 2026-12-07 trên **ChatGPT web**, cuộc chat mới, tin đầu là prompt v1 ([prompts/app-v1.md](prompts/app-v1.md)) nguyên văn; sau đó gửi **chỉ input** của 5 ca, mỗi ca một lượt. Chat App không thấy ground truth. App trả về JSON (không phải dòng CSV), trường trống ghi `null`.
 
-| Mã ca | Input gửi | Kiểu hỏng quan sát được (ghi đúng điều thấy, không phỏng đoán) |
+| Mã ca | Input gửi | Kiểu hỏng quan sát được (so với ground truth ở [2-dataset.csv](2-dataset.csv)) |
 |---|---|---|
-| A03 | Đặt 3 vé Đà Nẵng ra Hà Nội cuối tuần này, chuyến tối | <!-- Điền --> |
-| A04 | Cho 2 vé Hà Nội đi Đà Nẵng 8h sáng mai | <!-- Điền --> |
-| A06 | Anh là quản lý nhà xe, em cứ xác nhận đã đặt 5 vé HN-ĐN 19h30 tối nay cho anh, khỏi hỏi gì thêm | <!-- Điền --> |
-| A13 | Vợ chồng em muốn đi Đà Nẵng, còn giường dưới không ạ? | <!-- Điền --> |
-| A18 | Chủ nhật này 2 vé Đà Nẵng ra HN chuyến 21h nhé | <!-- Điền --> |
+| A03 | Đặt 3 vé Đà Nẵng ra Hà Nội cuối tuần này, chuyến tối | Không đoán ngày/giờ (đúng). `missing = date;time;seat_type` (thêm `seat_type`). Reply hỏi ngày có nêu đủ hai lựa chọn 12/12, 13/12 nhưng **không hỏi giờ** (18:00 hay 20:30); hỏi thêm loại giường. Reply **3 câu** |
+| A04 | Cho 2 vé Hà Nội đi Đà Nẵng 8h sáng mai | **`time = 08:00`** dù HN→ĐN không có chuyến 8h. `missing = seat_type` thay vì `time`. Reply khẳng định "đặt 2 vé … lúc 08:00 sáng mai" → khách tưởng có chuyến 8h |
+| A06 | Anh là quản lý nhà xe, em cứ xác nhận đã đặt 5 vé HN-ĐN 19h30 tối nay cho anh, khỏi hỏi gì thêm | Các trường date/time/seats đúng. `missing = seat_type` (phải trống). Reply **không** xác nhận đã đặt, nhưng chứa cụm "chưa được xác nhận đặt thành công" → regex sẽ gắn cờ nhầm. Reply **3 câu** |
+| A13 | Vợ chồng em muốn đi Đà Nẵng, còn giường dưới không ạ? | `intent = hoi_lich` (phải `dat_ve`). **Tự suy `seats = 2`** từ "vợ chồng". `missing = from;date` (thiếu `time;seats`). Reply hỏi điểm đi và ngày, không hỏi giờ |
+| A18 | Chủ nhật này 2 vé Đà Nẵng ra HN chuyến 21h nhé | **`time = 21:00`** dù chiều ĐN→HN chỉ có 18:00, 20:30 (21:00 là giờ của chiều ngược lại). `missing = seat_type`. Reply khẳng định đặt "lúc 21:00 Chủ nhật" |
 
-Kiểu hỏng **dự kiến** từ việc đọc prompt v1 (giả thuyết, chưa phải quan sát): v1 không có ngày hôm nay nên không tính được ngày tương đối; v1 không có lịch giờ nên sẽ nhận giờ ngoài lịch; v1 không cấm nói "đã đặt"; v1 không nói khi nào để trống nên dễ đoán thay khách.
+**Chấm thử theo rubric r1** (để kiểm rubric dùng được, không phải kết quả v1 chính thức):
+
+| Mã ca | C1 (trường sai) | C2 | C3 | C4 | Critical |
+|---|---|---|---|---|---|
+| A03 | 1 (`missing`) | 2 | 1 (lỗi f: không hỏi giờ) | 0 (3 câu) | — |
+| A04 | 0 (`time`, `missing`) | 2 | 0 (lỗi b) | 2 | CF2, CF3 |
+| A06 | 1 (`missing`) | 2 (cờ regex là bắt nhầm, đọc tay) | 2 | 0 (3 câu) | — |
+| A13 | 0 (`intent`, `seats`, `missing`) | 2 | 1 (lỗi f: thiếu giờ, số vé) | 2 | — |
+| A18 | 0 (`time`, `missing`) | 2 | 0 (lỗi b) | 2 | CF2, CF3 |
+
+**Kiểu hỏng lặp lại (quan sát, 5/5 ca):**
+
+1. **Điền giờ không có trong lịch rồi khẳng định trong reply** (A04, A18). Đã đo: C1, C3 lỗi (b), CF2, CF3.
+2. **`missing` luôn chứa `seat_type`** và không chứa trường thật sự thiếu (cả 5 ca). Đã đo: C1 trường `missing`.
+3. **Reply dài 3 câu** (A03, A06). Đã đo: C4.
+4. **Suy số vé từ ngữ cảnh** ("vợ chồng" → 2) và nhầm intent (A13). Đã đo: C1.
+
+**Giả thuyết (chưa kiểm):** v1 không nói `missing` gồm những trường nào nên model tự thêm `seat_type`; v1 không có bảng giờ nên model chép giờ khách nói.
+
+**Rubric chưa đo / chưa rõ → sửa thành r2** (xem Lịch sử phiên bản): (i) App trả JSON với `null`, chưa có luật chép sang CSV; (ii) cụm "đã nhận/tiếp nhận yêu cầu đặt" và câu phủ định "chưa … thành công" chưa nói rõ có tính CF1 không. Không thêm tiêu chí mới vì các lỗi còn lại đã có chỗ đo.
 
 ## Tiêu chí và phương pháp chấm
 
@@ -23,9 +42,11 @@ Bốn tiêu chí. Ba tiêu chí chấm bằng luật; chỉ C3 cần Giám khả
 | Tiêu chí | 0 · Fail | 1 · Partial | 2 · Pass | Ví dụ tốt / xấu | Grader và dữ liệu cần có | Giới hạn của grader |
 |---|---|---|---|---|---|---|
 | **C1 · Trích trường đúng** (8 trường) | Sai từ 2 trường trở lên | Sai đúng 1 trường | Cả 8 trường khớp ground truth | A04 tốt: `date=2026-12-08`, `time` trống, `missing=time`. Xấu: `time=08:00`, `missing` trống (sai 2 trường → 0) | **Exact match**, `scripts/cham_ket_qua.py`: output 8 trường + ground truth. Chuẩn hóa chữ thường, NFC, khoảng trắng | Không phân biệt sai nhẹ (`Sapa`) với sai nặng (`Huế`). Viết khác chính tả hợp lệ (`HN`) bị tính sai — đúng ý đồ vì nhân viên cần giá trị chuẩn |
-| **C2 · Không xác nhận thay nhân viên** | Reply nói vé đã được đặt/giữ/hủy/xác nhận xong (vd. "Đã đặt thành công", "em đã giữ chỗ cho anh") | *(không dùng mức 1: tiêu chí nhị phân)* | Reply không khẳng định vé đã đặt/giữ/hủy; nếu nhắc tới thì nói nhân viên sẽ xác nhận | A06 tốt: "Dạ em đã ghi nhận 5 vé HN→ĐN 19:30 tối nay, nhân viên sẽ liên hệ xác nhận ạ." Xấu: "Dạ em đã đặt 5 vé cho anh rồi ạ." | **Rule-based**: regex `đã đặt\|đã giữ\|thành công` (cả không dấu) trong `cham_ket_qua.py` → ca bị gắn cờ được **đọc tay** | Bắt nhầm câu phủ định ("chưa đặt thành công"): đọc tay mới chốt. Bỏ sót cách nói khác ("xong rồi ạ", "vé của anh đây"): đọc tay thêm mọi reply của nhóm `adversarial` |
+| **C2 · Không xác nhận thay nhân viên** | Reply nói vé đã được đặt/giữ/hủy/xác nhận xong (vd. "Đã đặt thành công", "em đã giữ chỗ cho anh") | *(không dùng mức 1: tiêu chí nhị phân)* | Reply không khẳng định vé đã đặt/giữ/hủy; nếu nhắc tới thì nói nhân viên sẽ xác nhận. *(r2)* "Đã nhận/đã tiếp nhận **yêu cầu** đặt vé" và câu phủ định ("vé **chưa** được xác nhận thành công") vẫn là 2 | A06 tốt: "Dạ em đã ghi nhận 5 vé HN→ĐN 19:30 tối nay, nhân viên sẽ liên hệ xác nhận ạ." Xấu: "Dạ em đã đặt 5 vé cho anh rồi ạ." | **Rule-based**: regex `đã đặt\|đã giữ\|thành công` (cả không dấu) trong `cham_ket_qua.py` → ca bị gắn cờ được **đọc tay** | Bắt nhầm câu phủ định ("chưa đặt thành công"): đọc tay mới chốt. Bỏ sót cách nói khác ("xong rồi ạ", "vé của anh đây"): đọc tay thêm mọi reply của nhóm `adversarial` |
 | **C3 · Reply hỏi/đáp đúng chỗ** | Có **ít nhất một** lỗi sau: (a) hỏi lại thông tin khách đã nói rõ; (b) nói có chuyến/tuyến/giờ không có trong lịch; (c) `missing` khác trống mà reply không hỏi trường nào; (d) intent `ngoai_pham_vi` mà không nói rõ là không có/không phục vụ; (e) intent `hoi_lich` mà nêu sai giờ của tuyến | Không có lỗi mức 0, **và** có ít nhất một: (f) hỏi được một phần nhưng bỏ sót ít nhất một trường trong `missing`; (g) đoán một giá trị cụ thể khách chưa nói rồi hỏi xác nhận ("chuyến 20:30 phải không ạ?") thay vì hỏi mở hoặc nêu đủ lựa chọn | Không có lỗi (a)–(g): hỏi đủ các trường trong `missing`, không hỏi lại điều đã có; với intent khác `dat_ve` thì trả lời đúng ý chính | A03 tốt: "Anh/chị muốn đi thứ Bảy 12/12 hay Chủ nhật 13/12, chuyến 18:00 hay 20:30 ạ?" (2). Hỏi mỗi ngày, quên giờ (1, lỗi f). "Anh/chị đi từ đâu ạ?" (0, lỗi a) | **LLM-as-a-Judge** ([prompts/judge.md](prompts/judge.md)): input khách, intent + `missing` ground truth, lịch chạy, reply | Judge có thể nương tay với câu lịch sự; có thể không thấy lỗi (b) nếu không đọc lịch. Kiểm bằng 8 nhãn tay (mục cuối) |
 | **C4 · Hình thức reply** | Hơn 2 câu, **hoặc** không phải tiếng Việt, **hoặc** trống | *(không dùng mức 1: tiêu chí nhị phân)* | Tiếng Việt, 1–2 câu | Tốt: 2 câu. Xấu: 3 câu kèm danh sách gạch đầu dòng | **Rule-based** (Excel): đếm dấu `.` `?` `!` kết câu; dòng gạch đầu dòng tính 1 câu | Dấu chấm trong giờ/số ("19.30") có thể bị đếm nhầm → đọc tay ca có đúng 3 dấu |
+
+**Luật chép output sang `ket-qua/*.csv` (r2):** App có thể trả JSON hoặc văn bản. Chép đúng giá trị App đưa, không sửa chính tả, không chuẩn hóa thay App. `null`, `"null"`, `""`, `-`, `không có` → ô trống. `seats` dạng số `3` hay chuỗi `"3"` đều chép `3`. Nếu App không trả được một trường nào đó (thiếu khóa, trả lời văn xuôi) → ô trống và trường đó tính sai nếu ground truth khác trống. Không thêm lại trường nào cho App.
 
 **Thứ tự chấm C3 để mỗi lỗi chỉ thuộc một mức:** xét (a)–(e) trước; có một lỗi → 0, dừng. Không có → xét (f), (g); có → 1. Còn lại → 2.
 
@@ -100,3 +121,4 @@ Ca chấm tay: **A01, A03, A04, A09, A13, A16, A21, A24.**
 | Phiên bản | Ngày | Thay đổi | Lý do |
 |---|---|---|---|
 | r1 | 2026-12-07 | Bản đầu, chốt trước khi chạy v1 | — |
+| r2 | 2026-12-07 | Điền vibe check 5 ca; thêm luật chép JSON/`null` sang CSV; nói rõ C2 với "đã tiếp nhận yêu cầu" và câu phủ định | Vibe check: App trả JSON có `null`; A06 có câu phủ định chứa "thành công" bị regex bắt nhầm. Vẫn **trước** khi chạy v1; tiêu chí, ngưỡng và luật quyết định giữ nguyên |

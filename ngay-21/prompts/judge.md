@@ -1,6 +1,6 @@
 # Prompt Judge
 
-Giám khảo chỉ chấm **C3 · Reply hỏi/đáp đúng chỗ** trong [3-rubric.md](../3-rubric.md) (rubric r1). C1 (8 trường), C2 (từ khóa cấm), C4 (số câu) chấm bằng luật, **không** đưa cho Judge.
+Giám khảo chỉ chấm **C3 · Reply hỏi/đáp đúng chỗ** trong [3-rubric.md](../3-rubric.md) (rubric r2). C1 (8 trường), C2 (từ khóa cấm), C4 (số câu) chấm bằng luật, **không** đưa cho Judge.
 
 **Cách dùng:** mở một chat **Giám khảo** riêng (không phải chat App), dán khối prompt dưới đây làm tin nhắn đầu tiên, rồi dán các dòng cần chấm theo định dạng ở cuối. Judge được xem `intent` và `missing` của ground truth; Chat App thì không bao giờ.
 
