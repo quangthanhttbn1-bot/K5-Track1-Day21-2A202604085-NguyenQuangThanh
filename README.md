@@ -89,7 +89,7 @@ Bản 90 phút và cách chia giờ chi tiết: [docs/08-submission.md](docs/08-
 - Họ và tên: Nguyễn Quang Thành
 - Mã học viên: 2A202604085
 - Bài đã chọn: **A** · Trợ lý đặt vé Nhà xe Đồng Hành
-- Công cụ và model dùng cho Chat App v1 và v2: ChatGPT web, cùng một model cho cả hai bản: <!-- Điền tên model hiển thị trong ChatGPT -->. Giám khảo: ChatGPT web, chat riêng. Chat Trợ lý: Claude Code (Claude Opus 5.5).
+- Công cụ và model dùng cho Chat App v1 và v2: ChatGPT web, cùng một model cho cả hai bản: **GPT-6**. Giám khảo: ChatGPT web, chat riêng. Chat Trợ lý: Claude Code (Claude Opus 5.5).
 
 ## Ba dòng trả lời sếp
 
