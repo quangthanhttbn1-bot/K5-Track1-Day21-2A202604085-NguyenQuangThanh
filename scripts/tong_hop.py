@@ -54,9 +54,11 @@ def doc_neu_co(ten):
     return {(r.get("id") or "").strip(): r for r in dong if (r.get("id") or "").strip()}
 
 
-def ds():
+def ds(ca_moi=False):
+    """Dataset để chấm. Mặc định bỏ ca bổ sung ở dataset v1.1 (rationale bắt đầu bằng "[v1.1]"),
+    để v1 và v2 được so trên cùng 25 ca. ca_moi=True lấy cả ca mới (dùng cho lần chạy sau)."""
     _, dong = doc_csv(DATASET)
-    return dong
+    return [r for r in dong if ca_moi or not (r.get("rationale") or "").startswith("[v1.1]")]
 
 
 def lenh_lo(ban, co_lo=9):
