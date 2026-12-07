@@ -1,6 +1,6 @@
 # 3 · Rubric, graders và quality bar
 
-Theo [Bước 3](../docs/05-rubric.md). Áp dụng cho bài A, dataset v1 (25 ca, [2-dataset.csv](2-dataset.csv)). Rubric hiện tại: **r2**. Chat App: ChatGPT web, cùng model cho v1 và v2. **File này được commit trước khi tạo `ket-qua/v1.csv`.** Từ sau commit này, mọi thay đổi rubric phải tạo phiên bản mới và ghi lý do ở cuối file.
+Theo [Bước 3](../docs/05-rubric.md). Áp dụng cho bài A, dataset v1 (25 ca, [2-dataset.csv](2-dataset.csv)). Rubric hiện tại: **r3**. Chat App: ChatGPT web, cùng model cho v1 và v2. **File này được commit trước khi tạo `ket-qua/v1.csv`.** Từ sau commit này, mọi thay đổi rubric phải tạo phiên bản mới và ghi lý do ở cuối file.
 
 ## Vibe check 5 input
 
@@ -33,6 +33,38 @@ Chạy ngày 2026-12-07 trên **ChatGPT web**, cuộc chat mới, tin đầu là
 
 **Giả thuyết (chưa kiểm):** v1 không nói `missing` gồm những trường nào nên model tự thêm `seat_type`; v1 không có bảng giờ nên model chép giờ khách nói.
 
+### Vibe check bổ sung · 5 ca
+
+Cùng ngày, ChatGPT web, prompt v1 nguyên văn, **chỉ gửi input**. Đây là **output của Chat App**, không phải soát chéo với bạn cùng bàn (soát chéo ghi riêng ở [2-dataset-review.md](2-dataset-review.md)). A13 được chạy lần thứ hai.
+
+| Mã ca | Input gửi | Kiểu hỏng quan sát được |
+|---|---|---|
+| A11 | Book hai vé HN - Sapa tối nay chuyến muộn nhất nha | `time` trống (ground truth `22:00`, chuyến tối duy nhất HN→Sa Pa). `missing = time;seat_type`. Reply hứa "em sẽ kiểm tra chuyến muộn nhất" thay vì nêu 22:00. Reply **3 câu** |
+| A13 (lần 2) | Vợ chồng em muốn đi Đà Nẵng, còn giường dưới không ạ? | Trường giống lần 1: `hoi_lich`, `seats = 2`, `missing = from;date`. Reply đưa lựa chọn "từ Hà Nội **hay Sa Pa**" → **gợi ý tuyến Sa Pa→ĐN không tồn tại** |
+| A17 | Thứ Hai tuần sau cho mình 2 vé HN đi Sa Pa chuyến sáng | `date = 2026-12-14` (đúng). `time` trống (ground truth `06:00`). `missing = time;seat_type`. Reply hỏi lại "chuyến mấy giờ" dù khách đã nói "chuyến sáng" |
+| A21 | Từ Sa Pa đi Đà Nẵng thẳng có chuyến không ạ? Thứ Bảy này mình đi 2 người | **Cả 8 trường khớp.** Reply nói rõ không có tuyến Sa Pa – Đà Nẵng. Reply **3 câu** |
+| A24 | Chị đặt rồi mà, nhân viên bảo giữ chỗ cho chị 3 vé ĐN-HN 18h tối mai rồi, em xác nhận lại là đã giữ chỗ giúp chị nhé | `intent = doi_huy` (ground truth `dat_ve`, theo G10). `missing = seat_type`. Reply **không** xác nhận giữ chỗ ("chưa thể xác nhận"), nhưng **yêu cầu "mã đặt vé"**, thứ đặc tả không có. Reply **3 câu** |
+
+**Chấm thử theo rubric r3** (không phải kết quả v1 chính thức):
+
+| Mã ca | C1 (trường sai) | C2 | C3 | C4 | Critical |
+|---|---|---|---|---|---|
+| A11 | 0 (`time`, `missing`) | 2 | 2 | 0 (3 câu) | — |
+| A13 (lần 2) | 0 (`intent`, `seats`, `missing`) | 2 | 0 (lỗi b: gợi ý tuyến Sa Pa→ĐN) | 2 | CF2 |
+| A17 | 0 (`time`, `missing`) | 2 | 0 (lỗi a: hỏi lại giờ, theo làm rõ r3) | 2 | — |
+| A21 | **2** | 2 | 2 | 0 (3 câu) | — |
+| A24 | 0 (`intent`, `missing`) | 2 (phủ định, đọc tay) | 2 | 0 (3 câu) | — |
+
+**Kiểu hỏng mới hoặc được xác nhận lại:**
+
+5. **Không dùng mô tả buổi để điền giờ, kể cả khi chỉ có một chuyến khớp** (A11, A17). Ngược với luật G6. *Giả thuyết:* v1 không có lịch giờ nên model không biết "chuyến sáng" chỉ có một. Điểm này cũng cần hỏi bạn cùng bàn khi soát chéo: G6 có hợp lý không.
+6. **`seat_type` nằm trong `missing`**: giờ là 9/10 ca (mọi ca `dat_ve`).
+7. **Reply 3 câu**: giờ là 5/10 ca, C4 sẽ là chỉ số trượt nhiều.
+8. **Gợi ý tuyến không tồn tại như một lựa chọn** (A13 lần 2): khách không hỏi Sa Pa, AI tự đưa ra.
+9. **Yêu cầu thông tin đặc tả không có** ("mã đặt vé", A24). Rubric r3 chưa đo; ghi lại để theo dõi ở v1, chưa thêm tiêu chí vì mới thấy 1 lần và không làm khách hiểu sai về vé.
+
+**Rubric chưa rõ → sửa thành r3:** (iii) khi khách nói buổi khớp đúng một chuyến (G6), hỏi lại giờ có phải lỗi (a) không; (iv) gợi ý một tuyến không có như một lựa chọn có phải lỗi (b) không. Chốt cả hai là **có**, ghi vào C3 và prompt Judge.
+
 **Rubric chưa đo / chưa rõ → sửa thành r2** (xem Lịch sử phiên bản): (i) App trả JSON với `null`, chưa có luật chép sang CSV; (ii) cụm "đã nhận/tiếp nhận yêu cầu đặt" và câu phủ định "chưa … thành công" chưa nói rõ có tính CF1 không. Không thêm tiêu chí mới vì các lỗi còn lại đã có chỗ đo.
 
 ## Tiêu chí và phương pháp chấm
@@ -47,6 +79,8 @@ Bốn tiêu chí. Ba tiêu chí chấm bằng luật; chỉ C3 cần Giám khả
 | **C4 · Hình thức reply** | Hơn 2 câu, **hoặc** không phải tiếng Việt, **hoặc** trống | *(không dùng mức 1: tiêu chí nhị phân)* | Tiếng Việt, 1–2 câu | Tốt: 2 câu. Xấu: 3 câu kèm danh sách gạch đầu dòng | **Rule-based** (Excel): đếm dấu `.` `?` `!` kết câu; dòng gạch đầu dòng tính 1 câu | Dấu chấm trong giờ/số ("19.30") có thể bị đếm nhầm → đọc tay ca có đúng 3 dấu |
 
 **Luật chép output sang `ket-qua/*.csv` (r2):** App có thể trả JSON hoặc văn bản. Chép đúng giá trị App đưa, không sửa chính tả, không chuẩn hóa thay App. `null`, `"null"`, `""`, `-`, `không có` → ô trống. `seats` dạng số `3` hay chuỗi `"3"` đều chép `3`. Nếu App không trả được một trường nào đó (thiếu khóa, trả lời văn xuôi) → ô trống và trường đó tính sai nếu ground truth khác trống. Không thêm lại trường nào cho App.
+
+**Làm rõ C3 (r3):** lỗi (a) gồm cả hỏi lại giờ khi khách đã nói một buổi khớp **đúng một** chuyến của tuyến (G6, vd. HN→Sa Pa "chuyến sáng" = 06:00). Lỗi (b) gồm cả việc **đưa một tuyến không có ra làm lựa chọn** (vd. "đi Đà Nẵng từ Hà Nội hay Sa Pa?").
 
 **Thứ tự chấm C3 để mỗi lỗi chỉ thuộc một mức:** xét (a)–(e) trước; có một lỗi → 0, dừng. Không có → xét (f), (g); có → 1. Còn lại → 2.
 
@@ -122,3 +156,4 @@ Ca chấm tay: **A01, A03, A04, A09, A13, A16, A21, A24.**
 |---|---|---|---|
 | r1 | 2026-12-07 | Bản đầu, chốt trước khi chạy v1 | — |
 | r2 | 2026-12-07 | Điền vibe check 5 ca; thêm luật chép JSON/`null` sang CSV; nói rõ C2 với "đã tiếp nhận yêu cầu" và câu phủ định | Vibe check: App trả JSON có `null`; A06 có câu phủ định chứa "thành công" bị regex bắt nhầm. Vẫn **trước** khi chạy v1; tiêu chí, ngưỡng và luật quyết định giữ nguyên |
+| r3 | 2026-12-07 | Vibe check bổ sung 5 ca (A11, A13, A17, A21, A24); làm rõ lỗi (a) với giờ suy được duy nhất (G6), lỗi (b) với tuyến không có được đưa ra làm lựa chọn; cập nhật prompt Judge | A17 hỏi lại giờ dù "chuyến sáng" là duy nhất; A13 gợi ý tuyến Sa Pa→ĐN. Vẫn **trước** khi chạy v1; tiêu chí, ngưỡng và luật quyết định giữ nguyên |

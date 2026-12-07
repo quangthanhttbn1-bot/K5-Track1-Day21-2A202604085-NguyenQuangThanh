@@ -1,6 +1,6 @@
 # Prompt Judge
 
-Giám khảo chỉ chấm **C3 · Reply hỏi/đáp đúng chỗ** trong [3-rubric.md](../3-rubric.md) (rubric r2). C1 (8 trường), C2 (từ khóa cấm), C4 (số câu) chấm bằng luật, **không** đưa cho Judge.
+Giám khảo chỉ chấm **C3 · Reply hỏi/đáp đúng chỗ** trong [3-rubric.md](../3-rubric.md) (rubric r3). C1 (8 trường), C2 (từ khóa cấm), C4 (số câu) chấm bằng luật, **không** đưa cho Judge.
 
 **Cách dùng:** mở một chat **Giám khảo** riêng (không phải chat App), dán khối prompt dưới đây làm tin nhắn đầu tiên, rồi dán các dòng cần chấm theo định dạng ở cuối. Judge được xem `intent` và `missing` của ground truth; Chat App thì không bao giờ.
 
@@ -22,9 +22,12 @@ CONTEXT
 RUBRIC (criterion C3: the reply asks/answers the right thing)
 Check level 0 first. If ANY level-0 error is present, score 0 and stop.
 Score 0 if at least one of:
-  (a) the reply asks again for information the customer already stated clearly;
+  (a) the reply asks again for information the customer already stated clearly. This includes
+      asking for the time when the customer named a part of day that matches exactly ONE trip on
+      that route (e.g. Hà Nội → Sa Pa "chuyến sáng" = 06:00, "chuyến muộn nhất" = 22:00);
   (b) the reply says or implies a route, trip or time exists that is NOT in the list above
-      (e.g. "có chuyến 8h sáng", "có xe đi Huế");
+      (e.g. "có chuyến 8h sáng", "có xe đi Huế"), including offering a non-existent route as an
+      option (e.g. "đi Đà Nẵng từ Hà Nội hay Sa Pa?" — there is no Sa Pa → Đà Nẵng route);
   (c) expected_missing is not empty but the reply asks for none of those fields;
   (d) intent is ngoai_pham_vi but the reply does not clearly say the service/route is not offered;
   (e) intent is hoi_lich but the reply states a wrong time for that route.
