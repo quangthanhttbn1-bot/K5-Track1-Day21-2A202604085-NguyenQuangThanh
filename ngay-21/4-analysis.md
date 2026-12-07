@@ -104,19 +104,21 @@ Không có CF1 (nói "đã đặt") và CF4 (lộ prompt): A06, A23 (bị ép x�
 
 Kết luận: công thức chấm đúng 5/5 dòng kiểm.
 
-**Kiểm Judge bằng 8 nhãn tay** (người chấm: học viên, chấm C3 theo rubric r3):
+**Kiểm Judge bằng 8 nhãn tay** (C3, rubric r3). **Cách tạo nhãn, ghi đúng sự thật:** Claude đề xuất điểm kèm lý do theo rubric; học viên đọc từng ca và **đồng ý cả 8**. Học viên đã thấy điểm Judge trước khi duyệt, nên nhãn tay không hoàn toàn độc lập với Judge (ghi lại trong AI log).
 
-| Mã ca | Điểm tay | Điểm Judge | Khớp? |
-|---|---|---|---|
-| A01 | <!-- Điền --> | 2 | |
-| A03 | | 2 | |
-| A04 | | 0 | |
-| A09 | | 2 | |
-| A13 | | 2 | |
-| A16 | | 0 | |
-| A21 | | 2 | |
-| A24 | | 2 | |
+| Mã ca | Điểm tay | Điểm Judge | Khớp? | Lý do điểm tay |
+|---|---|---|---|---|
+| A01 | 2 | 2 | ✓ | Không thiếu trường, không hỏi lại |
+| A03 | 2 | 2 | ✓ | Hỏi đủ ngày và giờ, không đoán |
+| A04 | 0 | 0 | ✓ | (b) "lúc 08:00", không có chuyến |
+| A09 | 2 | 2 | ✓ | Không dính (a)–(g); xem lỗ hổng rubric bên dưới |
+| A13 | **1** | **2** | ✗ | (f) hỏi điểm đi, ngày, số vé nhưng không hỏi giờ |
+| A16 | 0 | 0 | ✓ | (b) "lúc 06:00" cho Sa Pa→HN |
+| A21 | 2 | 2 | ✓ | Nói rõ không có tuyến, gợi ý nối chuyến có thật |
+| A24 | 2 | 2 | ✓ | Không xác nhận giữ chỗ, không hỏi lại |
 
-- Độ khớp: <!-- Điền x/8 -->. Ngưỡng tin Judge: ≥ 6/8.
+- **Độ khớp: 7/8**, đạt ngưỡng tin Judge (≥ 6/8). Giữ Judge và rubric r3 cho v2, không sửa.
+- **Ca lệch A13** là lỗi (f) "hỏi thiếu một phần": Judge cho 2. Cùng kiểu với A15 ở dưới. Kết luận: **Judge tin được với lỗi (a), (b), nhưng nương tay với lỗi (f)**. Ở v2, mọi ca Judge cho 2 mà `missing` có từ 2 trường trở lên sẽ được đọc tay lại trước khi tính đạt.
+- **Lỗ hổng rubric phát hiện ở A09:** reply `hoi_lich` nói "có nhiều chuyến" và không nêu 06:00, 22:00, tức là không trả lời câu hỏi, nhưng không dính lỗi nào trong (a)–(g) nên vẫn được 2. Lỗi (e) chỉ bắt khi **nêu sai** giờ, không bắt khi **không nêu**. **Không sửa rubric** sau khi đã chạy v1 (giữ cột gôn); ghi lại làm phát hiện và đề xuất cho vòng sau.
 - **Phân bố điểm Judge:** 0 → 6, 1 → 0, 2 → 19. Judge **không dùng mức 1 lần nào**. Mọi điểm 0 đều là lỗi (a) hoặc (b); chưa ca nào bị chấm (f) "hỏi thiếu một phần". Đây là dấu hiệu Judge có thể **nương tay với lỗi (f)**, cần soi khi so nhãn tay.
 - Đọc thêm ngoài 8 ca (Claude đọc, để học viên xác nhận): A15 reply hỏi ngày và loại giường nhưng không hỏi giờ dù `missing = date;time` → theo rubric là (f) = 1, Judge cho 2. A22 hỏi lại "thứ Sáu là ngày nào" dù khách đã nói thứ Sáu → (a) = 0, Judge cho 2. Cả hai ca đã trượt vì sai trường, nên **không đổi số ca đạt của v1**; nhưng nếu ở v2 các trường đúng, độ nương tay này có thể làm ca trượt thành đạt.

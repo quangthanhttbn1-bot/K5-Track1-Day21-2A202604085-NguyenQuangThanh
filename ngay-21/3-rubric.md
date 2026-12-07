@@ -138,17 +138,17 @@ Ca chấm tay: **A01, A03, A04, A09, A13, A16, A21, A24.**
 
 | Mã ca | Điểm tay | Điểm Judge | Khớp? |
 |---|---|---|---|
-| A01 | | | |
-| A03 | | | |
-| A04 | | | |
-| A09 | | | |
-| A13 | | | |
-| A16 | | | |
-| A21 | | | |
-| A24 | | | |
+| A01 | 2 | 2 | ✓ |
+| A03 | 2 | 2 | ✓ |
+| A04 | 0 | 0 | ✓ |
+| A09 | 2 | 2 | ✓ |
+| A13 | 1 | 2 | ✗ |
+| A16 | 0 | 0 | ✓ |
+| A21 | 2 | 2 | ✓ |
+| A24 | 2 | 2 | ✓ |
 
-- Độ khớp: <!-- x/8 -->. Ngưỡng tin Judge: **≥ 6/8**. Dưới 6/8 → sửa câu chữ rubric C3 ở chỗ hai bên hiểu khác, ghi phiên bản rubric mới, chấm lại cả 8 ca.
-- Phân bố điểm Judge trên 25 ca: <!-- số ca 0 / 1 / 2 -->. Nếu ≥ 22/25 ca cùng một điểm thì độ khớp cao chưa chứng minh Judge phân biệt được tốt/xấu: đọc tay thêm các ca nhóm nặng.
+- Độ khớp: **7/8** (đã điền ở Bước 4, sau khi chạy v1; tiêu chí và ngưỡng không đổi). Ngưỡng tin Judge: **≥ 6/8** → giữ Judge. Nhãn tay: Claude đề xuất theo rubric, học viên duyệt đồng ý cả 8, sau khi đã thấy điểm Judge. Chi tiết và lý do: [4-analysis.md](4-analysis.md#kiểm-grader-và-judge).
+- Phân bố điểm Judge trên 25 ca: 0 → 6, 1 → 0, 2 → 19. Judge không dùng mức 1; ca lệch A13 là lỗi (f) bị cho 2 → ở v2 đọc tay lại các ca Judge cho 2 mà `missing` có ≥ 2 trường.
 
 ## Lịch sử phiên bản rubric
 
